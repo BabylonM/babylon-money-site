@@ -64,6 +64,7 @@ def og_tags(name):
             f'<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="{t}"/>'
             f'<meta name="twitter:description" content="{d}"/><meta name="twitter:image" content="{OG_IMG}"/>'
             f'<meta name="twitter:image:alt" content="{alt}"/>')
+MOBILE_LOGO_CSS = '<style id="bm-mobile-logo">\n/* Mobile nav logo fit: below ~360px the logo link (.brand-nav, 108x36 on mobile portrait) was squeezed by the nav\'s flex row, and its image (object-fit:cover) cropped the word "Babylon". Scale the logo down proportionally instead of cropping it, and tighten the nav\'s horizontal spacing under 360px so it keeps close to its designed size. Tablet, mobile landscape and desktop are unchanged. */\n@media screen and (max-width:479px){\n.left-nav{min-width:0;flex:0 1 auto}\n.brand-nav{aspect-ratio:452/149;width:auto!important;height:auto!important;max-width:108px;min-width:0;flex:0 1 auto;align-self:center}\n.brand-nav img{object-fit:contain;object-position:center}\n}\n@media screen and (max-width:359px){\n.master-navigation{padding-left:8px;padding-right:8px}\n.navbar-2{padding-left:8px;padding-right:8px}\n.nav-coontainer{column-gap:10px}\n.right-nav{column-gap:6px}\n.button-blue.nav-doc-button{padding-left:8px;padding-right:8px}\n}\n</style>\n'
 def page(name):
     h = open(f'{SRC}/babylon-money.webflow.io/{name}.html', encoding='utf-8').read()
     # lottie json
@@ -97,6 +98,9 @@ def page(name):
     h = re.sub(r'<meta\s+(?:content="[^"]*"\s+)?name="description"[^>]*>', '', h)
     h = re.sub(r'<meta\s+content="[^"]*"\s+(?:property|name)="(?:og|twitter):[^>]*>', '', h)
     h = h.replace('</title>', '</title>' + og_tags(name), 1)
+    # mobile nav logo fit (DO-side override; same CSS is in the Webflow page embeds) - idempotent
+    if 'id="bm-mobile-logo"' not in h:
+        h = h.replace('</head>', MOBILE_LOGO_CSS + '</head>', 1)
     return h
 for name, paths in [('index', ['index.html']), ('privacy-policy', ['privacy-policy.html', 'privacy-policy/index.html']), ('terms-of-use', ['terms-of-use.html', 'terms-of-use/index.html'])]:
     h = page(name)
