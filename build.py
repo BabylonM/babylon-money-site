@@ -39,9 +39,31 @@ def dl(url, dst):
     if not os.path.exists(p):
         subprocess.check_call(['curl', '-fsSL', '-o', p, url])
 dl(f'{CDN}%2F6a546478b6d9c82752abf8b6_video_preview_h264%20%28online-video-cutter.com%29_poster.0000000.jpg', f'video/{VID}-poster.jpg')
+shutil.copy(f'{OUT}/og/og-image.png', f'{OUT}/assets/img/og-image.png')  # link-share image (source kept in og/)
 for ico in ['favicon.ico', 'webclip.png']: cp(f'{cdn}/img/{ico}', f'img/{ico}')
 for n in ['6b177a846c6635ec3962b231_babylon-favicon-dark-32.png','6b177a8459d30201fc296d64_babylon-favicon-dark-16.png','6b177a84b7a9903628dc48ed_babylon-favicon-dark-apple-touch-icon.png']:
     dl(f'{CDN}/{n}', f'img/{n}')
+BASE = 'https://babylonmoney.xyz'
+OG_IMG = f'{BASE}/assets/img/og-image.png'
+DESC = 'Babylon Money is a structured digital asset wealth management protocol designed to navigate evolving market conditions through active portfolio management, disciplined capital allocation, and systematic execution.'
+OG = {  # page name -> (title, description, path)
+    'index': ('Babylon.money | The Perpetual Wealth Engine', DESC, '/'),
+    'privacy-policy': ('Privacy Policy | Babylon Money', 'How Babylon Money collects, uses and protects information.', '/privacy-policy'),
+    'terms-of-use': ('Terms of Use | Babylon Money', 'The terms that apply when you use the Babylon Money website.', '/terms-of-use'),
+}
+def og_tags(name):
+    import html
+    t, d, p = (html.escape(x, quote=True) for x in OG[name])
+    alt = 'Babylon logo with the text The Perpetual Wealth Engine'
+    return (f'<meta name="description" content="{d}"/>'
+            f'<meta property="og:site_name" content="Babylon.money"/><meta property="og:type" content="website"/>'
+            f'<meta property="og:title" content="{t}"/><meta property="og:description" content="{d}"/>'
+            f'<meta property="og:url" content="{BASE}{p}"/><meta property="og:image" content="{OG_IMG}"/>'
+            f'<meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/>'
+            f'<meta property="og:image:height" content="630"/><meta property="og:image:alt" content="{alt}"/>'
+            f'<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="{t}"/>'
+            f'<meta name="twitter:description" content="{d}"/><meta name="twitter:image" content="{OG_IMG}"/>'
+            f'<meta name="twitter:image:alt" content="{alt}"/>')
 def page(name):
     h = open(f'{SRC}/babylon-money.webflow.io/{name}.html', encoding='utf-8').read()
     # lottie json
@@ -70,6 +92,11 @@ def page(name):
     h = h.replace('href="terms-of-use.html#"', 'href="/terms-of-use"').replace('href="terms-of-use.html"', 'href="/terms-of-use"')
     h = re.sub(r'(rel="stylesheet" type="text/css") integrity="[^"]*" crossorigin="anonymous"', r'\1', h)
     h = h.replace('data-wf-domain="babylon-money.webflow.io" ', '')
+    # link-share (Open Graph / Twitter) tags: drop any existing ones, then add ours
+    h = re.sub(r'<meta\s+(?:property|name)="(?:og|twitter):[^>]*>', '', h)
+    h = re.sub(r'<meta\s+(?:content="[^"]*"\s+)?name="description"[^>]*>', '', h)
+    h = re.sub(r'<meta\s+content="[^"]*"\s+(?:property|name)="(?:og|twitter):[^>]*>', '', h)
+    h = h.replace('</title>', '</title>' + og_tags(name), 1)
     return h
 for name, paths in [('index', ['index.html']), ('privacy-policy', ['privacy-policy.html', 'privacy-policy/index.html']), ('terms-of-use', ['terms-of-use.html', 'terms-of-use/index.html'])]:
     h = page(name)
