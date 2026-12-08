@@ -48,8 +48,8 @@ OG_IMG = f'{BASE}/assets/img/og-image.png'
 DESC = 'Babylon Money is a structured digital asset wealth management protocol designed to navigate evolving market conditions through active portfolio management, disciplined capital allocation, and systematic execution.'
 OG = {  # page name -> (title, description, path)
     'index': ('Babylon.money | The Perpetual Wealth Engine', DESC, '/'),
-    'privacy-policy': ('Privacy Policy | Babylon Money', 'How Babylon Money collects, uses and protects information.', '/privacy-policy'),
-    'terms-of-use': ('Terms of Use | Babylon Money', 'The terms that apply when you use the Babylon Money website.', '/terms-of-use'),
+    'privacy-policy': ('Privacy Policy | Babylon Money', 'How Babylon Money collects, uses, shares, stores and protects personal information, and the privacy rights available to website visitors and participants.', '/privacy-policy'),
+    'terms-of-use': ('Terms of Use | Babylon Money', 'The Terms of Use governing access to the Babylon Money website, documentation, protocol, and related services, including eligibility, risk disclosure, and the $BABEL share structure.', '/terms-of-use'),
 }
 def og_tags(name):
     import html
